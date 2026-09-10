@@ -16,21 +16,18 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
-
-      - name: Install pnpm
-        run: npm install -g pnpm@9
+          node-version: 22
 
       - name: Clone source repo
         run: git clone --depth 1 https://github.com/MUERHIIS/-.git /tmp/mazy-src
 
       - name: Install dependencies
         working-directory: /tmp/mazy-src
-        run: CI=true pnpm install
+        run: CI=true npm install --no-audit --no-fund
 
       - name: Build
         working-directory: /tmp/mazy-src
-        run: CI=true pnpm build
+        run: CI=true npm run build
 
       - name: Swap dist into main
         run: |
