@@ -1,0 +1,48 @@
+name: Deploy Portfolio Site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install pnpm
+        run: npm install -g pnpm@9
+
+      - name: Clone source repo
+        run: git clone --depth 1 https://github.com/MUERHIIS/-.git /tmp/mazy-src
+
+      - name: Install dependencies
+        working-directory: /tmp/mazy-src
+        run: CI=true pnpm install
+
+      - name: Build
+        working-directory: /tmp/mazy-src
+        run: CI=true pnpm build
+
+      - name: Swap dist into main
+        run: |
+          git remote set-url origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
+          rm -rf assets works index.html _redirects
+          cp -r /tmp/mazy-src/dist/* .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to deploy"
+          else
+            git commit -m "deploy: sync from MUERHIIS/- [skip ci]"
+            git push origin main
+          fi
